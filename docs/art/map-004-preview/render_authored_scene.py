@@ -28,7 +28,7 @@ SMOOTH=os.environ.get("MAP005_SCENE_VARIANT")=="smooth"
 TEXTURED=os.environ.get("MAP005_SCENE_VARIANT")=="textured"
 CONTINUOUS=SMOOTH or TEXTURED or os.environ.get("MAP005_SCENE_VARIANT")=="continuous"
 INTEGRATED=os.environ.get("MAP005_SCENE_VARIANT")=="integrated"
-ORGANIC=os.environ.get("MAP005_SCENE_VARIANT") in ("organic","massif","continuous","textured")
+ORGANIC=os.environ.get("MAP005_SCENE_VARIANT") in ("organic","massif","continuous","textured","smooth")
 MASSIF=os.environ.get("MAP005_SCENE_VARIANT")=="massif"
 if ORGANIC:
     sys.path.insert(0,str(ROOT.parent/"map-005-organic-edge"))
