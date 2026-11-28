@@ -224,6 +224,9 @@ for i in range(len(p)-1):
         curve.append(tuple(map(round,catmull(p[max(0,i-1)],p[i],
                                 p[i+1],p[min(len(p)-1,i+2)],j/8))))
 if SMOOTH:
+    # Smooth the display curve without changing authored river cells.
+    for _ in range(4):
+        curve=[curve[0]]+[(round(sum(p[0] for p in curve[max(0,i-4):i+5])/len(curve[max(0,i-4):i+5])),round(sum(p[1] for p in curve[max(0,i-4):i+5])/len(curve[max(0,i-4):i+5]))) for i in range(1,len(curve)-1)]+[curve[-1]]
     # Continuous variable-width ribbon along the original centerline.
     def ribbon(extra,fill):
         left=[]; right=[]
