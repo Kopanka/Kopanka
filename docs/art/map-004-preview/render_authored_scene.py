@@ -341,29 +341,44 @@ for _,c,r,obj in objects:
     x,y=point(c,r)
     rr=random.Random(c*7757+r*127+SEED)
     if obj.startswith("forest_pine"):
-        for dx,dy in [(-16,6),(10,1),(1,-10)]:
+        for dx,dy in ([(-22,5),(20,5),(0,12),(-12,-9),(12,-12),(0,-23)] if SMOOTH else [(-16,6),(10,1),(1,-10)]):
             evergreen(x+dx+(rr.randrange(-5,6) if SMOOTH else 0),y+dy,.84+rr.random()*.32)
     elif obj.startswith("forest_deciduous"):
-        for dx,dy in [(-14,7),(11,-2),(3,-9)]:
+        for dx,dy in ([(-23,5),(22,4),(0,13),(-12,-10),(12,-12),(0,-22)] if SMOOTH else [(-14,7),(11,-2),(3,-9)]):
             broadleaf(x+dx+(rr.randrange(-5,6) if SMOOTH else 0),y+dy,.76+rr.random()*.29)
     elif obj.startswith("mountain_"):
         idx=(c*7+r*13)%6+1
         if SMOOTH:
             # Connected terrain supplies the mountain body; draw a low rocky crest.
-            h=42+rr.randrange(22)
+            h=65+rr.randrange(30)
             pts=[(x-35,y+4),(x-17,y-h//2),(x-5,y-h),(x+9,y-h//2),(x+19,y-h+8),(x+36,y+5),(x,y+12)]
             d.polygon(pts,fill=(132,143,124,255))
             d.polygon([pts[0],pts[1],pts[2],(x,y+12)],fill=(159,165,145,255))
             d.polygon([pts[2],pts[3],pts[4],pts[5],(x,y+12)],fill=(111,124,112,255))
             from landscape_finish import rocky_crest
             rocky_crest(d,x,y,h,rr)
+            d.polygon([(x-5,y-h),(x-14,y-h+18),(x+2,y-h+13),(x+9,y-h+24)],fill=(193,196,179,255))
         else:
             sprite(f"ridge_peak_{idx:02d}",c,r)
     elif obj=="cave_entrance_small":
         sprite("natural_cave_01",c,r)
-    elif obj=="mine_mountain_small":mine(x,y)
-    elif obj=="quarry_plain_01":quarry(x,y)
-    elif obj=="settlement_hamlet_01":village(x,y)
+    elif obj=="mine_mountain_small":
+        mine(x,y)
+        if SMOOTH:
+            d.line([(x-8,y+12),(x-18,y+27)],fill=(104,91,72,255),width=3)
+            d.line([(x+8,y+12),(x+1,y+27)],fill=(104,91,72,255),width=3)
+    elif obj=="quarry_plain_01":
+        quarry(x,y)
+        if SMOOTH:
+            for k in range(3):
+                d.arc((x-40+k*8,y-15+k*5,x+40-k*8,y+20-k*3),0,180,fill=(117,112,94,255),width=2)
+    elif obj=="settlement_hamlet_01":
+        if SMOOTH:
+            d.ellipse((x-48,y-27,x+48,y+30),fill=(174,163,119,255))
+        village(x,y)
+        if SMOOTH:
+            for bx,by in [(x-32,y-1),(x-1,y-19),(x+32,y+4),(x-11,y+19)]:
+                d.rectangle((bx-8,by+3,bx-5,by+6),fill=(91,112,110,255))
     elif obj=="island_small_01":
         d.ellipse((x-19,y-9,x+19,y+9),fill=(186,189,127,255))
         evergreen(x-4,y-4,.55)
