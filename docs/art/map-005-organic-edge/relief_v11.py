@@ -16,11 +16,13 @@ def draw_relief(image,cells,ox,oy,dx=64,dy=32,step=13):
         return z,m
     def height(x,y):
         z,m=sample(x,y)
-        return z
+        # Visual ridges vanish at authored cell centers and outside mountain areas.
+        ridge=math.sin(math.pi*x)**2*math.sin(math.pi*y)**2
+        return z+1.6*m*m*ridge
     def point(x,y):
         return (ox+(x-y)*dx,oy+(x+y)*dy-height(x,y)*step)
     d=ImageDraw.Draw(image)
-    n=8
+    n=12
     for level in range(rows+cols-1):
         for r in range(rows):
             c=level-r
@@ -33,7 +35,7 @@ def draw_relief(image,cells,ox,oy,dx=64,dy=32,step=13):
                     xx=x+q/2; yy=y+q/2
                     z,m=sample(xx,yy)
                     slope=height(xx+.12,yy)-height(xx-.12,yy)+height(xx,yy+.12)-height(xx,yy-.12)
-                    shade=max(-20,min(20,slope*22))
+                    shade=max(-32,min(32,slope*30))
                     grain=3*math.sin(xx*13+yy*17)+2*math.sin(xx*37-yy*29)
                     color=tuple(int(max(0,min(255,a+(b-a)*m+shade+grain))) for a,b in zip((148,178,110),(142,153,128)))
                     d.polygon([point(x,y),point(x+q,y),point(x+q,y+q),point(x,y+q)],fill=color+(255,))
