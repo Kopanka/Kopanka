@@ -10,6 +10,7 @@ from __future__ import annotations
 import json, math, random, hashlib, os, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+import importlib.util
 
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/"demo_32x32.json").read_text(encoding="utf-8"))
@@ -178,6 +179,8 @@ if SMOOTH:
     # Narrow shallow-water transition, restricted to the sea mask.
     shallow=ImageChops.subtract(rounded,rounded.filter(ImageFilter.MinFilter(13)))
     C.paste((65,145,163,255),(0,0),shallow)
+    from landscape_finish import finish_surface
+    finish_surface(C,rounded)
 
 # Technical MAP-005 shoreline experiment: zero-elevation land tiles only.
 # Four-way adjacency corresponds exactly to Android MapSurface.neighborMask.
@@ -241,6 +244,8 @@ if SMOOTH:
     ribbon(3,(151,161,119,255))
     ribbon(0,(43,126,159,255))
     ribbon(-3,(53,139,168,255))
+    from landscape_finish import river_detail
+    river_detail(d,curve)
 else:
     d.line(curve,fill=(202,189,140,255),width=24,joint="curve")
     d.line(curve,fill=(43,126,159,255),width=19,joint="curve")
@@ -337,19 +342,21 @@ for _,c,r,obj in objects:
     rr=random.Random(c*7757+r*127+SEED)
     if obj.startswith("forest_pine"):
         for dx,dy in [(-16,6),(10,1),(1,-10)]:
-            evergreen(x+dx,y+dy,.84+rr.random()*.32)
+            evergreen(x+dx+(rr.randrange(-5,6) if SMOOTH else 0),y+dy,.84+rr.random()*.32)
     elif obj.startswith("forest_deciduous"):
         for dx,dy in [(-14,7),(11,-2),(3,-9)]:
-            broadleaf(x+dx,y+dy,.76+rr.random()*.29)
+            broadleaf(x+dx+(rr.randrange(-5,6) if SMOOTH else 0),y+dy,.76+rr.random()*.29)
     elif obj.startswith("mountain_"):
         idx=(c*7+r*13)%6+1
         if SMOOTH:
             # Connected terrain supplies the mountain body; draw a low rocky crest.
-            h=18+rr.randrange(12)
+            h=42+rr.randrange(22)
             pts=[(x-35,y+4),(x-17,y-h//2),(x-5,y-h),(x+9,y-h//2),(x+19,y-h+8),(x+36,y+5),(x,y+12)]
             d.polygon(pts,fill=(132,143,124,255))
             d.polygon([pts[0],pts[1],pts[2],(x,y+12)],fill=(159,165,145,255))
             d.polygon([pts[2],pts[3],pts[4],pts[5],(x,y+12)],fill=(111,124,112,255))
+            from landscape_finish import rocky_crest
+            rocky_crest(d,x,y,h,rr)
         else:
             sprite(f"ridge_peak_{idx:02d}",c,r)
     elif obj=="cave_entrance_small":
@@ -388,7 +395,7 @@ report={"status":"TECHNICAL COMPOSITE, NOT FINAL ART",
         "shoreMaskSchema":"N=1,E=2,S=4,W=8; demo flat land only",
         "objectsById":counts,
         "source":"Android PR #10 map_32x32.json exact copy",
-        "components":"candidate PNG mountains/cave + procedural preview trees/river/cliffs",
+        "components":"landscape finish package: procedural rock, water, vegetation and river" if SMOOTH else "candidate PNG mountains/cave + procedural preview trees/river/cliffs",
         "doesNotReplace":"game tile atlas, QA or integration"}
 (ROOT/("scene_32x32_smooth_v11_report.json" if SMOOTH else "scene_32x32_textured_v10_report.json" if TEXTURED else "scene_32x32_continuous_v9_report.json" if CONTINUOUS else "scene_32x32_massif_v8_report.json" if MASSIF else
         "scene_32x32_organic_edge_v7_report.json" if ORGANIC else
