@@ -9,7 +9,7 @@ No hero, UI, advertising, economic or gameplay elements.
 from __future__ import annotations
 import json, math, random, hashlib, os, sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 ROOT=Path(__file__).resolve().parent
 DATA=json.loads((ROOT/"demo_32x32.json").read_text(encoding="utf-8"))
@@ -164,6 +164,18 @@ if CONTINUOUS:
         from relief_texture import texture_relief
         texture_relief(C)
 
+if SMOOTH:
+    # Round the visual land/sea boundary only, before river and objects.
+    rgb=C.convert("RGB")
+    diff=ImageChops.difference(rgb,Image.new("RGB",C.size,(35,121,155)))
+    rr,gg,bb=diff.split()
+    sea=ImageChops.lighter(ImageChops.lighter(rr,gg),bb).point(lambda v:255 if v==0 else 0)
+    rounded=sea.filter(ImageFilter.GaussianBlur(5)).point(lambda v:255 if v>=128 else 0)
+    added=ImageChops.subtract(rounded,sea)
+    removed=ImageChops.subtract(sea,rounded)
+    C.paste((35,121,155,255),(0,0),added)
+    C.paste((148,178,110,255),(0,0),removed)
+
 # Technical MAP-005 shoreline experiment: zero-elevation land tiles only.
 # Four-way adjacency corresponds exactly to Android MapSurface.neighborMask.
 # Height-aware cliff/shore sprites must be designed separately, and these
@@ -187,7 +199,8 @@ for row in range(32):
         x,y=point(col,row)
         px,py=round(x-64),round(y-32)
         if 0<=px<=W-128 and 0<=py<=H-64:
-            C.alpha_composite(shore,(px,py))
+            if not SMOOTH:
+                C.alpha_composite(shore,(px,py))
             shore_cnt+=1
 
 # This is the original 37-cell author route, not a newly invented waterway.
