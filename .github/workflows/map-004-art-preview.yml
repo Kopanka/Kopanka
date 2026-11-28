@@ -248,6 +248,26 @@ jobs:
           y=Image.open(p/'scene_32x32_textured_v10.jpg')
           assert x.size==y.size and ImageChops.difference(x,y).getbbox()
           PY
+      - name: Render smooth v11
+        env:
+          MAP005_SCENE_VARIANT: smooth
+        run: python docs/art/map-004-preview/render_authored_scene.py
+      - name: Verify v11 invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image, ImageChops
+          p=Path('docs/art/map-004-preview')
+          a=json.loads((p/'scene_32x32_textured_v10_report.json').read_text())
+          b=json.loads((p/'scene_32x32_smooth_v11_report.json').read_text())
+          assert b['sceneCandidate']=='smooth v11'
+          for k in ('width','height','objectsById','authoredRiverCells','shoreMaskCells'):
+              assert a[k]==b[k],k
+          x=Image.open(p/'scene_32x32_textured_v10.jpg')
+          y=Image.open(p/'scene_32x32_smooth_v11.jpg')
+          assert x.size==y.size and ImageChops.difference(x,y).getbbox()
+          PY
       - name: Check authored source geography unchanged
         run: |
           python - <<'PY'
@@ -309,5 +329,7 @@ jobs:
             docs/art/map-004-preview/scene_32x32_continuous_v9_report.json
             docs/art/map-004-preview/scene_32x32_textured_v10.jpg
             docs/art/map-004-preview/scene_32x32_textured_v10_report.json
+            docs/art/map-004-preview/scene_32x32_smooth_v11.jpg
+            docs/art/map-004-preview/scene_32x32_smooth_v11_report.json
           if-no-files-found: error
           retention-days: 30
