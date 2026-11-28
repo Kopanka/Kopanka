@@ -207,10 +207,26 @@ for i in range(len(p)-1):
     for j in range(1,9):
         curve.append(tuple(map(round,catmull(p[max(0,i-1)],p[i],
                                 p[i+1],p[min(len(p)-1,i+2)],j/8))))
-d.line(curve,fill=(202,189,140,255),width=24,joint="curve")
-d.line(curve,fill=(43,126,159,255),width=19,joint="curve")
-d.line(curve,fill=(99,165,179,125),width=4,joint="curve")
-if INTEGRATED or ORGANIC:
+if SMOOTH:
+    # Continuous variable-width ribbon along the original centerline.
+    def ribbon(extra,fill):
+        left=[]; right=[]
+        for i,(x,y) in enumerate(curve):
+            a=curve[max(0,i-1)]; b=curve[min(len(curve)-1,i+1)]
+            vx,vy=b[0]-a[0],b[1]-a[1]
+            length=math.hypot(vx,vy) or 1
+            w=9+2*math.sin(i*.09)+1.2*math.sin(i*.23)+extra
+            left.append((x-vy/length*w,y+vx/length*w))
+            right.append((x+vy/length*w,y-vx/length*w))
+        d.polygon(left+right[::-1],fill=fill)
+    ribbon(3,(151,161,119,255))
+    ribbon(0,(43,126,159,255))
+    ribbon(-3,(53,139,168,255))
+else:
+    d.line(curve,fill=(202,189,140,255),width=24,joint="curve")
+    d.line(curve,fill=(43,126,159,255),width=19,joint="curve")
+    d.line(curve,fill=(99,165,179,125),width=4,joint="curve")
+if (INTEGRATED or ORGANIC) and not SMOOTH:
     # Estuary test: widen the final river segment into sea, keeping the
     # exact last authored cell (24,20) and avoiding a round terminal cap.
     a,b=curve[-10],curve[-1]
