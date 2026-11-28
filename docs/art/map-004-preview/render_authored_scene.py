@@ -343,7 +343,15 @@ for _,c,r,obj in objects:
             broadleaf(x+dx,y+dy,.76+rr.random()*.29)
     elif obj.startswith("mountain_"):
         idx=(c*7+r*13)%6+1
-        sprite(f"ridge_peak_{idx:02d}",c,r)
+        if SMOOTH:
+            # Connected terrain supplies the mountain body; draw a low rocky crest.
+            h=18+rr.randrange(12)
+            pts=[(x-35,y+4),(x-17,y-h//2),(x-5,y-h),(x+9,y-h//2),(x+19,y-h+8),(x+36,y+5),(x,y+12)]
+            d.polygon(pts,fill=(132,143,124,255))
+            d.polygon([pts[0],pts[1],pts[2],(x,y+12)],fill=(159,165,145,255))
+            d.polygon([pts[2],pts[3],pts[4],pts[5],(x,y+12)],fill=(111,124,112,255))
+        else:
+            sprite(f"ridge_peak_{idx:02d}",c,r)
     elif obj=="cave_entrance_small":
         sprite("natural_cave_01",c,r)
     elif obj=="mine_mountain_small":mine(x,y)
