@@ -58,7 +58,7 @@ def height(c,r):
 
 def color(c,r,typ):
     noise=((c*37+r*19+c*r*3)%9)-4
-    if typ=="sea": return (35,121+noise,155+noise//2,255)
+    if typ=="sea": return (35,121,155,255) if SMOOTH else (35,121+noise,155+noise//2,255)
     if typ=="mountain": return (151+noise,163+noise,135+noise,255)
     if typ=="meadow": return (159+noise,184+noise,112+noise,255)
     return (142+noise,178+noise,110+noise,255)
