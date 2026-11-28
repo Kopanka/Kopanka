@@ -170,11 +170,14 @@ if SMOOTH:
     diff=ImageChops.difference(rgb,Image.new("RGB",C.size,(35,121,155)))
     rr,gg,bb=diff.split()
     sea=ImageChops.lighter(ImageChops.lighter(rr,gg),bb).point(lambda v:255 if v==0 else 0)
-    rounded=sea.filter(ImageFilter.GaussianBlur(5)).point(lambda v:255 if v>=128 else 0)
+    rounded=sea.filter(ImageFilter.GaussianBlur(14)).point(lambda v:255 if v>=128 else 0)
     added=ImageChops.subtract(rounded,sea)
     removed=ImageChops.subtract(sea,rounded)
     C.paste((35,121,155,255),(0,0),added)
     C.paste((148,178,110,255),(0,0),removed)
+    # Narrow shallow-water transition, restricted to the sea mask.
+    shallow=ImageChops.subtract(rounded,rounded.filter(ImageFilter.MinFilter(13)))
+    C.paste((65,145,163,255),(0,0),shallow)
 
 # Technical MAP-005 shoreline experiment: zero-elevation land tiles only.
 # Four-way adjacency corresponds exactly to Android MapSurface.neighborMask.
